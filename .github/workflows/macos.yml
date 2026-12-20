@@ -1,0 +1,45 @@
+name: MaxShell macOS
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  universal:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Prepare tools
+        run: |
+          rustup update stable
+          rustup default stable
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          npm ci
+      - name: Test core and UI
+        run: |
+          npm run check
+          npx playwright install webkit
+          npx playwright test --browser=webkit
+      - name: Build universal application and disk image
+        run: |
+          npm run bundle:mac -- --target universal-apple-darwin --ci
+          cd src-tauri/target/universal-apple-darwin/release/bundle
+          binary=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' macos/MaxShell.app/Contents/Info.plist)
+          lipo "macos/MaxShell.app/Contents/MacOS/$binary" -verify_arch arm64 x86_64
+          test -x "macos/MaxShell.app/Contents/MacOS/$binary"
+          hdiutil verify dmg/*.dmg
+          mkdir -p "$GITHUB_WORKSPACE/release"
+          cp dmg/*.dmg "$GITHUB_WORKSPACE/release/MaxShell-macOS-universal.dmg"
+          cd "$GITHUB_WORKSPACE/release"
+          shasum -a 256 MaxShell-macOS-universal.dmg > MaxShell-macOS-universal.dmg.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MaxShell-macOS-universal
+          path: release/*
+          if-no-files-found: error
