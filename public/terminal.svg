@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="200" viewBox="0 0 580 200" fill="none">
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#a2d6ff"/><stop offset=".47" stop-color="#578aff"/><stop offset="1" stop-color="#243e8c"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#214479"/><stop offset=".37" stop-color="#152954"/><stop offset="1" stop-color="#0c1632"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="1" y2=".9">
+      <stop stop-color="#81dfff"/><stop offset=".4" stop-color="#4581ff"/><stop offset="1" stop-color="#2438bc"/>
+    </linearGradient>
+    <linearGradient id="line"><stop stop-color="#4887ff" stop-opacity="0"/><stop offset=".5" stop-color="#4887ff"/><stop offset="1" stop-color="#4887ff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="light"><stop stop-color="#214ade" stop-opacity=".5"/><stop offset="1" stop-color="#154aba" stop-opacity="0"/></radialGradient>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+    <path id="prompt" d="M38 44l20 17-20 17M68 78h24" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
+    <g id="node">
+      <circle r="8" fill="#285aed" filter="url(#glow)"/>
+      <circle r="3" stroke="#71baff" fill="#122958"/>
+      <circle r="1.2" fill="#91d8ff"/>
+    </g>
+  </defs>
+  <ellipse cx="290" cy="117" rx="212" ry="82" fill="url(#light)"/>
+  <g stroke="url(#line)" stroke-width="1.1">
+    <path d="M8 113h147l25-25h236l25 25h131M56 72h70l27 27h38l24 24h161l22-22h25l51-51h44"/>
+    <path d="M66 131h121l20-20h178l21 21h119M75 54h78l24 24h207l25-25h64" stroke-dasharray="4 5" opacity=".7"/>
+    <path d="M109 154h65l14-14h190l24 24h52"/>
+  </g>
+  <g fill="#4e86f5"><circle cx="187" cy="131" r="2"/><circle cx="441" cy="113" r="2"/><circle cx="423" cy="101" r="2"/><circle cx="155" cy="113" r="2"/><circle cx="148" cy="154" r="2"/></g>
+  <use href="#node" x="126" y="72"/><use href="#node" x="406" y="132"/><use href="#node" x="455" y="69"/><use href="#node" x="174" y="154"/>
+  <g stroke="#6ca7ff"><path d="M190 39h8m-4-4v8M365 23h6m-3-3v6M457 147h5m-2.5-2.5v5M115 123h6m-3-3v6"/></g>
+  <g transform="translate(237 56) skewY(-10)">
+    <rect x="18" y="-18" width="134" height="104" rx="15" fill="#1d367d" fill-opacity=".68" stroke="#3665c9"/>
+    <rect x="8" y="-9" width="134" height="104" rx="15" fill="url(#front)" stroke="#7fbaff"/>
+    <rect x="-4" y="-2" width="136" height="106" rx="15" fill="url(#front)" stroke="#72bdff"/>
+    <rect x="-9" width="135" height="106" rx="15" fill="url(#screen)" stroke="url(#edge)" stroke-width="2"/>
+    <path d="M-8 23h133" stroke="#629eff" stroke-opacity=".49"/>
+    <g fill="#89baff"><circle cx="6" cy="12" r="2.6"/><circle cx="15" cy="12" r="2.6" opacity=".7"/><circle cx="24" cy="12" r="2.6" opacity=".4"/></g>
+    <use href="#prompt" stroke="#448fff" filter="url(#glow)"/>
+    <use href="#prompt" stroke="#acf1ff"/>
+  </g>
+</svg>
