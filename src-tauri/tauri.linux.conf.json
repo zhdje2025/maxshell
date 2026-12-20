@@ -1,0 +1,9 @@
+{
+  "bundle": {
+    "publisher": "MaxShell",
+    "longDescription": "Local OpenSSH sessions, terminal tabs and SFTP transfers.",
+    "linux": {
+      "deb": { "depends": ["libc6 (>= 2.39)", "openssh-client"] }
+    }
+  }
+}

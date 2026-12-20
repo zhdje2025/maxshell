@@ -27,12 +27,15 @@ jobs:
           npx playwright install webkit
           npx playwright test --browser=webkit
       - name: Build universal application and disk image
+        env:
+          APPLE_SIGNING_IDENTITY: "-"
         run: |
           npm run bundle:mac -- --target universal-apple-darwin --ci
           cd src-tauri/target/universal-apple-darwin/release/bundle
           binary=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' macos/MaxShell.app/Contents/Info.plist)
           lipo "macos/MaxShell.app/Contents/MacOS/$binary" -verify_arch arm64 x86_64
           test -x "macos/MaxShell.app/Contents/MacOS/$binary"
+          codesign --verify --deep --strict macos/MaxShell.app
           hdiutil verify dmg/*.dmg
           mkdir -p "$GITHUB_WORKSPACE/release"
           cp dmg/*.dmg "$GITHUB_WORKSPACE/release/MaxShell-macOS-universal.dmg"
@@ -43,3 +46,62 @@ jobs:
           name: MaxShell-macOS-universal
           path: release/*
           if-no-files-found: error
+
+  linux:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+          rustup update stable
+          rustup default stable
+          npm ci
+      - name: Build and verify Linux package
+        run: |
+          npm run check
+          npx tauri build --bundles deb --ci
+          mkdir -p release
+          cp src-tauri/target/release/bundle/deb/*.deb release/MaxShell-linux-amd64.deb
+          cd release
+          dpkg-deb --raw-extract MaxShell-linux-amd64.deb "$RUNNER_TEMP/package"
+          (cd "$RUNNER_TEMP/package" && md5sum -c DEBIAN/md5sums && test -x usr/bin/maxshell)
+          sha256sum MaxShell-linux-amd64.deb > MaxShell-linux-amd64.deb.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MaxShell-linux-amd64
+          path: release/*
+          if-no-files-found: error
+
+  stage:
+    if: github.ref_type == 'tag'
+    needs: [universal, linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Verify checksums and attach installers to the matching draft
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          sha256sum -c MaxShell-macOS-universal.dmg.sha256 MaxShell-linux-amd64.deb.sha256
+          cat *.sha256 >> "$GITHUB_STEP_SUMMARY"
+          if ! gh release view "$GITHUB_REF_NAME" --json isDraft >/dev/null; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "MaxShell $GITHUB_REF_NAME" --generate-notes
+          fi
+          test "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = true
+          gh release upload "$GITHUB_REF_NAME" MaxShell-macOS-universal.dmg MaxShell-linux-amd64.deb *.sha256

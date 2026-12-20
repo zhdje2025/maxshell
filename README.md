@@ -2,7 +2,19 @@
 
 本地运行的 SSH 会话管理器，首版面向 macOS 13 及以上系统。采用 Rust、Tauri 2、React 和 xterm.js。安装包内含界面资源，日常使用无需 Node.js、独立后端、云账号或额外的 SSH 客户端。
 
-## 在 Mac 上运行
+## 下载安装
+
+前往 [GitHub Releases](https://github.com/zhdje2025/maxshell/releases/latest) 下载 **MaxShell-macOS-universal.dmg** 和同名的 `.sha256` 文件。在下载目录执行：
+
+```sh
+shasum -a 256 -c MaxShell-macOS-universal.dmg.sha256
+```
+
+校验通过后打开磁盘映像，将 MaxShell 拖到「应用程序」。应用未使用 Apple Developer ID 分发签名，也未通过公证。若 macOS 阻止启动，请核实文件来源并参考 [Apple 的安全说明](https://support.apple.com/zh-cn/102445)。
+
+Linux 用户可在 Ubuntu 24.04 x86_64 上试用 **MaxShell-linux-amd64.deb**。在下载目录执行 `sha256sum -c MaxShell-linux-amd64.deb.sha256` 校验后，执行 `sudo apt install ./MaxShell-linux-amd64.deb` 安装。
+
+## 在 Mac 上从源码运行
 
 准备 Xcode Command Line Tools（可用 `xcode-select --install` 安装）、[Rust stable](https://rustup.rs/) 和 Node.js 24。确认 `/usr/bin/ssh` 可用。在仓库根目录运行：
 
@@ -50,7 +62,7 @@ rustup target add aarch64-apple-darwin x86_64-apple-darwin
 npm run bundle:mac -- --target universal-apple-darwin
 ```
 
-通用包位于 `src-tauri/target/universal-apple-darwin/release/bundle/`。也可在 GitHub Actions 手动运行 **MaxShell macOS** 工作流，或推送版本标签 `v*` 触发。工作流会运行测试，构建通用应用，检查架构和磁盘映像，并将 DMG 保存为工作流产物。项目未配置 Apple Developer ID 分发签名或公证，面向他人分发前需要另行配置。
+通用包位于 `src-tauri/target/universal-apple-darwin/release/bundle/`。也可在 GitHub Actions 手动运行 **MaxShell macOS** 工作流，或推送版本标签 `v*` 触发。工作流会运行测试，构建通用应用，检查架构和磁盘映像，并将 DMG 保存为工作流产物。推送版本标签时还会生成 Linux 安装包，将两个平台的安装包与 SHA-256 校验文件附加到对应的 GitHub Release 草稿，供维护者检查后发布。项目未配置 Apple Developer ID 分发签名或公证，面向他人分发前需要另行配置。
 
 ## 开发验证
 
